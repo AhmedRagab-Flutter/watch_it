@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
-import 'package:videos_app/ids.dart';
 import 'package:videos_app/video_item.dart';
+import 'package:videos_app/video_model.dart';
+import 'package:videos_app/video_service.dart';
 
 class VideosScreen extends StatelessWidget {
   const VideosScreen({super.key});
@@ -8,35 +9,30 @@ class VideosScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(
-        title: Text(
-          "Watch It",
-          style: TextStyle(
-            color: Colors.blue,
-            fontSize: 25,
-            fontWeight: FontWeight.bold,
-          ),
-        ),
-        actions: [
-          Padding(
-            padding: const EdgeInsets.all(8.0),
-            child: Icon(Icons.search),
-          ),
-          Padding(
-            padding: const EdgeInsets.all(8.0),
-            child: Icon(Icons.notifications_outlined),
-          ),
-        ],
-      ),
-      body: ListView.builder(
-        itemCount: ids.length,
-        itemBuilder: (context, index) {
-          return Padding(
-            padding: const EdgeInsets.all(12),
-            child: VideoItem(
-              videoId: ids[index]["id"],
-              title: ids[index]["title"],
-            ),
+      appBar: AppBar(title: const Text("Videos"), centerTitle: true),
+
+      body: FutureBuilder<List<VideoModel>>(
+        future: VideoService().getVideos(),
+
+        builder: (context, snapshot) {
+          if (snapshot.connectionState == ConnectionState.waiting) {
+            return const Center(child: CircularProgressIndicator());
+          }
+
+          if (snapshot.hasError) {
+            return Center(child: Text(snapshot.error.toString()));
+          }
+
+          final videos = snapshot.data ?? [];
+
+          return ListView.builder(
+            itemCount: videos.length,
+
+            itemBuilder: (context, index) {
+              final video = videos[index];
+
+              return VideoCard(title: video.videoTitle, videoId: video.videoId);
+            },
           );
         },
       ),

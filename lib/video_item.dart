@@ -1,45 +1,54 @@
 import 'package:flutter/material.dart';
-import 'package:youtube_player_flutter/youtube_player_flutter.dart';
+import 'package:videos_app/video_details_screen.dart';
 
-class VideoItem extends StatefulWidget {
-  final String videoId;
+class VideoCard extends StatelessWidget {
   final String title;
+  final String videoId;
 
-  const VideoItem({super.key, required this.videoId, required this.title});
-
-  @override
-  State<VideoItem> createState() => _VideoItemState();
-}
-
-class _VideoItemState extends State<VideoItem> {
-  late YoutubePlayerController controller;
-
-  @override
-  void initState() {
-    super.initState();
-    controller = YoutubePlayerController(
-      initialVideoId: widget.videoId,
-      flags: const YoutubePlayerFlags(autoPlay: false, mute: false),
-    );
-  }
-
-  @override
-  void dispose() {
-    controller.dispose();
-    super.dispose();
-  }
+  const VideoCard({super.key, required this.title, required this.videoId});
 
   @override
   Widget build(BuildContext context) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.end,
-      children: [
-        YoutubePlayer(controller: controller),
-        Padding(
-          padding: const EdgeInsets.only(right: 5),
-          child: Text(widget.title, style: const TextStyle(fontSize: 20)),
+    String thumbnail = "https://img.youtube.com/vi/$videoId/0.jpg";
+
+    return GestureDetector(
+      onTap: () {
+        Navigator.push(
+          context,
+          MaterialPageRoute(
+            builder: (_) => VideoDetailsScreen(title: title, videoId: videoId),
+          ),
+        );
+      },
+
+      child: Card(
+        margin: const EdgeInsets.all(12),
+        elevation: 4,
+
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.end,
+          children: [
+            Image.network(
+              thumbnail,
+              height: 220,
+              width: double.infinity,
+              fit: BoxFit.cover,
+            ),
+
+            Padding(
+              padding: const EdgeInsets.all(12),
+              child: Text(
+                title,
+                textAlign: TextAlign.right,
+                style: const TextStyle(
+                  fontSize: 18,
+                  fontWeight: FontWeight.bold,
+                ),
+              ),
+            ),
+          ],
         ),
-      ],
+      ),
     );
   }
 }

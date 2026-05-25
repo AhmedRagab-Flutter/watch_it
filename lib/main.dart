@@ -1,7 +1,13 @@
 import 'package:flutter/material.dart';
-import 'package:videos_app/videos_screen.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
+import 'package:videos_app/main_screen.dart';
 
-void main() {
+void main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+  await Supabase.initialize(
+    url: "https://fktqmgiapyyuhuewuhxg.supabase.co",
+    anonKey: "sb_publishable_LTngibMz9YSIDrVl-PRY1w_QOsUwf6V",
+  );
   runApp(const MyApp());
 }
 
@@ -11,9 +17,10 @@ class MyApp extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
-      title: 'Video App',
       debugShowCheckedModeBanner: false,
-      home: VideosScreen(),
+      title: 'Video App',
+      theme: ThemeData(primarySwatch: Colors.blue),
+      home: const MainScreen(),
     );
   }
 }
